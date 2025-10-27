@@ -1,0 +1,193 @@
+﻿@model Cloud.Services.SubscriptionHealth
+
+@{
+    ViewData["Title"] = "Subscription Health Overview";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0078d4;
+            --success-color: #107c10;
+            --warning-color: #d83b01;
+            --danger-color: #e81123;
+            --info-color: #00b7c3;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .health-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 2rem auto;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .health-card {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+            .health-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            }
+
+        .stat-large {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .health-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .health-item {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+            .health-item.healthy {
+                border-top: 4px solid var(--success-color);
+            }
+
+            .health-item.warning {
+                border-top: 4px solid var(--warning-color);
+            }
+
+            .health-item.error {
+                border-top: 4px solid var(--danger-color);
+            }
+
+            .health-item.unknown {
+                border-top: 4px solid var(--info-color);
+            }
+
+        .btn-modern {
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+            border: 2px solid #6c757d;
+        }
+
+            .btn-back:hover {
+                background: #6c757d;
+                color: white;
+                transform: translateY(-2px);
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="health-container">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold text-dark mb-1">
+                        <i class="fas fa-heartbeat me-2 text-danger"></i>Subscription Health Overview
+                    </h1>
+                    <p class="text-muted mb-0">Overall health status of your Azure resources</p>
+                </div>
+                <a href="/Home/Index" class="btn btn-back btn-modern">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+
+            <!-- Health Summary -->
+            <div class="health-grid">
+                <div class="health-item healthy">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <div class="stat-large text-success">@Model.HealthyResources</div>
+                    <div class="text-muted">Healthy Resources</div>
+                </div>
+                <div class="health-item warning">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <div class="stat-large text-warning">@Model.WarningResources</div>
+                    <div class="text-muted">Warning Resources</div>
+                </div>
+                <div class="health-item error">
+                    <i class="fas fa-times-circle fa-3x text-danger mb-3"></i>
+                    <div class="stat-large text-danger">@Model.ErrorResources</div>
+                    <div class="text-muted">Error Resources</div>
+                </div>
+                <div class="health-item unknown">
+                    <i class="fas fa-question-circle fa-3x text-info mb-3"></i>
+                    <div class="stat-large text-info">@Model.UnknownResources</div>
+                    <div class="text-muted">Unknown Resources</div>
+                </div>
+            </div>
+
+            <!-- Overall Stats -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="health-card">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-layer-group fa-2x text-primary mb-3"></i>
+                            <div class="stat-large text-primary">@Model.TotalResourceGroups</div>
+                            <div class="text-muted">Resource Groups</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="health-card">
+                        <div class="card-body text-center p-4">
+                            <i class="fas fa-server fa-2x text-success mb-3"></i>
+                            <div class="stat-large text-success">@Model.TotalResources</div>
+                            <div class="text-muted">Total Resources</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Score -->
+            @{
+                var healthScore = Model.TotalResources > 0 ?
+                (Model.HealthyResources * 100.0 / Model.TotalResources) : 0;
+            }
+            <div class="health-card">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-chart-line fa-2x text-warning mb-3"></i>
+                    <div class="stat-large text-warning">@healthScore.ToString("F1")%</div>
+                    <div class="text-muted">Overall Health Score</div>
+                    <div class="progress mt-3" style="height: 10px;">
+                        <div class="progress-bar bg-success" style="width: @healthScore%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

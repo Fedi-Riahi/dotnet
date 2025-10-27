@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "dgSpecHash": "3PpmhtP2NX8=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Riahi\\source\\repos\\Cloud\\Cloud\\Cloud.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.core\\1.49.0\\azure.core.1.49.0.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.identity\\1.11.4\\azure.identity.1.11.4.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.monitor.query\\1.7.1\\azure.monitor.query.1.7.1.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.resourcemanager\\1.13.2\\azure.resourcemanager.1.13.2.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.resourcemanager.compute\\1.12.0\\azure.resourcemanager.compute.1.12.0.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.resourcemanager.monitor\\1.3.1\\azure.resourcemanager.monitor.1.3.1.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.resourcemanager.resources\\1.11.1\\azure.resourcemanager.resources.1.11.1.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.resourcemanager.sql\\1.3.0\\azure.resourcemanager.sql.1.3.0.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.resourcemanager.storage\\1.6.0\\azure.resourcemanager.storage.1.6.0.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\azure.resourcemanager.webpubsub\\1.2.0\\azure.resourcemanager.webpubsub.1.2.0.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\8.0.0\\microsoft.bcl.asyncinterfaces.8.0.0.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\microsoft.identity.client\\4.61.3\\microsoft.identity.client.4.61.3.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\microsoft.identity.client.extensions.msal\\4.61.3\\microsoft.identity.client.extensions.msal.4.61.3.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\microsoft.identitymodel.abstractions\\6.35.0\\microsoft.identitymodel.abstractions.6.35.0.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\system.clientmodel\\1.7.0\\system.clientmodel.1.7.0.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\system.memory.data\\8.0.1\\system.memory.data.8.0.1.nupkg.sha512",
+    "C:\\Users\\Riahi\\.nuget\\packages\\system.security.cryptography.protecteddata\\4.7.0\\system.security.cryptography.protecteddata.4.7.0.nupkg.sha512"
+  ],
+  "logs": []
+}

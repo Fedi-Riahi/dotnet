@@ -1,0 +1,365 @@
+﻿@model Cloud.Services.ResourceGroupInsights
+
+@{
+    ViewData["Title"] = $"Insights - {Model?.ResourceGroupName}";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0078d4;
+            --success-color: #107c10;
+            --warning-color: #d83b01;
+            --danger-color: #e81123;
+            --info-color: #00b7c3;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .insights-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 2rem auto;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-card {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+            .metric-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            }
+
+        .resource-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+            .resource-table th {
+                background: linear-gradient(135deg, var(--primary-color), #005a9e);
+                color: white;
+                border: none;
+                padding: 1rem;
+                font-weight: 600;
+            }
+
+            .resource-table td {
+                padding: 1rem;
+                border-color: #e9ecef;
+            }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-secondary {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .cpu-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .btn-modern {
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+            border: 2px solid #6c757d;
+        }
+
+            .btn-back:hover {
+                background: #6c757d;
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        .health-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .health-stat {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 12px;
+            background: #f8f9fa;
+        }
+
+            .health-stat.healthy {
+                border-left: 4px solid var(--success-color);
+            }
+
+            .health-stat.warning {
+                border-left: 4px solid var(--warning-color);
+            }
+
+            .health-stat.error {
+                border-left: 4px solid var(--danger-color);
+            }
+
+            .health-stat.unknown {
+                border-left: 4px solid var(--secondary-color);
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="insights-container">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold text-dark mb-1">
+                        <i class="fas fa-chart-bar me-2 text-primary"></i>Resource Group Insights
+                    </h1>
+                    <p class="text-muted mb-0">@Model?.ResourceGroupName</p>
+                </div>
+                <a href="/Home/Index" class="btn btn-back btn-modern">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+
+            @if (Model == null)
+            {
+                <div class="alert alert-danger">
+                    <h4><i class="fas fa-exclamation-triangle me-2"></i>Error Loading Insights</h4>
+                    <p class="mb-0">Unable to load insights for this resource group.</p>
+                </div>
+            }
+            else
+            {
+                <!-- Health Summary -->
+                @if (Model.StatusSummary != null)
+                {
+                    <div class="metric-card">
+                        <div class="card-header bg-white border-0">
+                            <h4 class="fw-bold text-dark mb-0">
+                                <i class="fas fa-heartbeat me-2 text-danger"></i>Resource Group Health
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="health-stats">
+                                <div class="health-stat healthy">
+                                    <div class="h4 fw-bold text-success mb-1">@Model.StatusSummary.HealthyResources</div>
+                                    <small class="text-muted">Healthy</small>
+                                </div>
+                                <div class="health-stat warning">
+                                    <div class="h4 fw-bold text-warning mb-1">@Model.StatusSummary.WarningResources</div>
+                                    <small class="text-muted">Warning</small>
+                                </div>
+                                <div class="health-stat error">
+                                    <div class="h4 fw-bold text-danger mb-1">@Model.StatusSummary.ErrorResources</div>
+                                    <small class="text-muted">Errors</small>
+                                </div>
+                                <div class="health-stat unknown">
+                                    <div class="h4 fw-bold text-secondary mb-1">@Model.StatusSummary.UnknownResources</div>
+                                    <small class="text-muted">Unknown</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Quick Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="metric-card text-center p-4">
+                            <i class="fas fa-server fa-2x text-primary mb-3"></i>
+                            <h3 class="fw-bold text-dark">@Model.Resources.Count</h3>
+                            <p class="text-muted mb-0">Total Resources</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card text-center p-4">
+                            <i class="fas fa-desktop fa-2x text-success mb-3"></i>
+                            <h3 class="fw-bold text-dark">@Model.Resources.Count(r => r.Type?.Contains("virtualMachines") == true)</h3>
+                            <p class="text-muted mb-0">Virtual Machines</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card text-center p-4">
+                            <i class="fas fa-chart-line fa-2x text-warning mb-3"></i>
+                            <h3 class="fw-bold text-dark">@Model.Metrics.Count</h3>
+                            <p class="text-muted mb-0">Active Metrics</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resources Section -->
+                <div class="metric-card">
+                    <div class="card-header bg-white border-0">
+                        <h4 class="fw-bold text-dark mb-0">
+                            <i class="fas fa-list me-2 text-primary"></i>Resources (@Model.Resources.Count)
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.Resources.Count == 0)
+                        {
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No resources found in this resource group.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table resource-table">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="fas fa-tag me-2"></i>Name</th>
+                                            <th><i class="fas fa-cube me-2"></i>Type</th>
+                                            <th><i class="fas fa-map-marker-alt me-2"></i>Location</th>
+                                            <th><i class="fas fa-heartbeat me-2"></i>Status</th>
+                                            <th><i class="fas fa-cog me-2"></i>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var resource in Model.Resources)
+                                        {
+                                            <tr>
+                                                <td class="fw-semibold">@resource.Name</td>
+                                                <td>
+                                                    <span class="badge bg-light text-dark">
+                                                        @resource.Type
+                                                    </span>
+                                                </td>
+                                                <td>@resource.Location</td>
+                                                <td>
+                                                    <span class="status-badge status-@resource.StatusType">
+                                                        @resource.Status
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @if (resource.Type?.Contains("virtualMachines") == true)
+                                                    {
+                                                        <a href="/Home/Metrics?resourceName=@resource.Name" class="btn btn-primary btn-sm">
+                                                            <i class="fas fa-chart-line me-1"></i>Metrics
+                                                        </a>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Metrics Section -->
+                <div class="metric-card">
+                    <div class="card-header bg-white border-0">
+                        <h4 class="fw-bold text-dark mb-0">
+                            <i class="fas fa-tachometer-alt me-2 text-success"></i>Performance Metrics
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.Metrics.Count == 0)
+                        {
+                            <div class="text-center py-4">
+                                <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No metrics available for virtual machines in this resource group.</p>
+                                <small class="text-muted">VM Insights might need additional configuration.</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table resource-table">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="fas fa-desktop me-2"></i>Resource</th>
+                                            <th><i class="fas fa-cube me-2"></i>Type</th>
+                                            <th><i class="fas fa-microchip me-2"></i>Avg CPU</th>
+                                            <th><i class="fas fa-fire me-2"></i>Max CPU</th>
+                                            <th><i class="fas fa-clock me-2"></i>Last Updated</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var metric in Model.Metrics)
+                                        {
+                                            <tr>
+                                                <td class="fw-semibold">@metric.ResourceName</td>
+                                                <td>
+                                                    <span class="badge bg-light text-dark">
+                                                        @metric.ResourceType
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="cpu-badge @(metric.AverageCpu > 80 ? "bg-danger" : metric.AverageCpu > 50 ? "bg-warning" : "bg-success") text-white">
+                                                        @metric.AverageCpu.ToString("F1")%
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="cpu-badge @(metric.MaxCpu > 80 ? "bg-danger" : metric.MaxCpu > 50 ? "bg-warning" : "bg-success") text-white">
+                                                        @metric.MaxCpu.ToString("F1")%
+                                                    </span>
+                                                </td>
+                                                <td class="text-muted">@metric.Timestamp.ToString("MMM dd, yyyy HH:mm")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

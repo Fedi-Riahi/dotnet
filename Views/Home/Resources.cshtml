@@ -1,0 +1,214 @@
+﻿@model List<Cloud.Services.ResourceItem>
+
+@{
+    ViewData["Title"] = $"Resources - {ViewBag.ResourceGroupName}";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0078d4;
+            --success-color: #107c10;
+            --warning-color: #d83b01;
+            --danger-color: #e81123;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .resources-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 2rem auto;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .resource-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+            .resource-table th {
+                background: linear-gradient(135deg, var(--primary-color), #005a9e);
+                color: white;
+                border: none;
+                padding: 1rem;
+                font-weight: 600;
+            }
+
+            .resource-table td {
+                padding: 1rem;
+                border-color: #e9ecef;
+            }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-secondary {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .btn-modern {
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+            border: 2px solid #6c757d;
+        }
+
+            .btn-back:hover {
+                background: #6c757d;
+                color: white;
+                transform: translateY(-2px);
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="resources-container">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold text-dark mb-1">
+                        <i class="fas fa-list me-2 text-primary"></i>Resources in @ViewBag.ResourceGroupName
+                    </h1>
+                    <p class="text-muted mb-0">@Model.Count resources found</p>
+                </div>
+                <a href="/Home/Index" class="btn btn-back btn-modern">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+
+            @if (Model.Count == 0)
+            {
+                <div class="alert alert-info text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h4>No Resources Found</h4>
+                    <p class="mb-0">No resources were found in this resource group.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table resource-table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-tag me-2"></i>Name</th>
+                                <th><i class="fas fa-cube me-2"></i>Type</th>
+                                <th><i class="fas fa-map-marker-alt me-2"></i>Location</th>
+                                <th><i class="fas fa-heartbeat me-2"></i>Status</th>
+                                <th><i class="fas fa-cog me-2"></i>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var resource in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <i class="fas @GetResourceIcon(resource.Type) me-2 text-primary"></i>
+                                        @resource.Name
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            @GetResourceTypeDisplay(resource.Type)
+                                        </span>
+                                    </td>
+                                    <td>@resource.Location</td>
+                                    <td>
+                                        <span class="status-badge status-@resource.StatusType">
+                                            <i class="fas @GetStatusIcon(resource.StatusType) me-1"></i>
+                                            @resource.Status
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (resource.Type?.Contains("virtualMachines") == true)
+                                        {
+                                            <a href="/Home/Metrics?resourceName=@resource.Name" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-chart-line me-1"></i>Metrics
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+@functions {
+    private string GetResourceIcon(string resourceType)
+    {
+        if (resourceType.Contains("virtualMachines")) return "fa-desktop";
+        if (resourceType.Contains("storageAccounts")) return "fa-hdd";
+        if (resourceType.Contains("sqlServers")) return "fa-database";
+        if (resourceType.Contains("webPubSub")) return "fa-broadcast-tower";
+        if (resourceType.Contains("databases")) return "fa-server";
+        return "fa-cube";
+    }
+
+    private string GetResourceTypeDisplay(string resourceType)
+    {
+        if (resourceType.Contains("virtualMachines")) return "Virtual Machine";
+        if (resourceType.Contains("storageAccounts")) return "Storage Account";
+        if (resourceType.Contains("sqlServers")) return "SQL Server";
+        if (resourceType.Contains("webPubSub")) return "Web PubSub";
+        return resourceType.Split('/').Last();
+    }
+
+    private string GetStatusIcon(string statusType)
+    {
+        return statusType switch
+        {
+            "success" => "fa-check-circle",
+            "warning" => "fa-exclamation-triangle",
+            "danger" => "fa-times-circle",
+            _ => "fa-question-circle"
+        };
+    }
+}

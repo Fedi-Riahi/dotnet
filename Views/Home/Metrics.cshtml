@@ -1,0 +1,439 @@
+﻿@{
+    ViewData["Title"] = "CPU Metrics";
+    Layout = "_Layout";
+
+    // Get data from ViewBag
+    bool hasData = ViewBag.HasData ?? false;
+    dynamic metrics = ViewBag.Metrics;
+    string resourceName = ViewBag.ResourceName;
+    string error = ViewBag.Error;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="display-6 text-primary">
+                    <i class="fas fa-shield-alt me-2"></i>Cloud Home Privacy
+                </h1>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Home
+                    </a>
+                    <button onclick="location.reload()" class="btn btn-outline-secondary">
+                        <i class="fas fa-sync-alt me-1"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Main Metrics Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="h5 mb-0">
+                            <i class="fas fa-microchip me-2"></i>
+                            CPU Metrics: <strong>@resourceName</strong>
+                        </h2>
+                        <span class="badge bg-light text-dark">
+                            <i class="fas fa-clock me-1"></i>
+                            @DateTime.Now.ToString("MMM dd, yyyy HH:mm:ss")
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- Error Message -->
+                    @if (!string.IsNullOrEmpty(error))
+                    {
+                        <div class="alert alert-warning alert-dismissible fade show d-flex align-items-center" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2 fa-lg"></i>
+                            <div class="flex-grow-1">
+                                <strong>Warning:</strong> @error
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <!-- No Data Available -->
+                    @if (!hasData)
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-line fa-4x text-muted mb-4"></i>
+                            <h4 class="text-muted mb-3">No CPU metrics available for this resource</h4>
+                            <p class="text-muted mb-4">This could be due to one of the following reasons:</p>
+
+                            <div class="row justify-content-center text-start">
+                                <div class="col-md-6">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item text-muted">
+                                            <i class="fas fa-server me-2"></i>The virtual machine is not running
+                                        </li>
+                                        <li class="list-group-item text-muted">
+                                            <i class="fas fa-eye-slash me-2"></i>Monitoring is not enabled
+                                        </li>
+                                        <li class="list-group-item text-muted">
+                                            <i class="fas fa-hourglass-half me-2"></i>Metrics are still being collected
+                                        </li>
+                                        <li class="list-group-item text-muted">
+                                            <i class="fas fa-plug me-2"></i>There was an error retrieving data
+                                        </li>
+                                        <li class="list-group-item text-muted">
+                                            <i class="fas fa-key me-2"></i>Insufficient permissions
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <button onclick="location.reload()" class="btn btn-primary me-2">
+                                    <i class="fas fa-sync-alt me-1"></i> Try Again
+                                </button>
+                                <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                                    <i class="fas fa-home me-1"></i> Return Home
+                                </a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Metrics Data Display -->
+                        <div class="row mb-4">
+                            <!-- Current CPU Usage -->
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-primary">
+                                            <i class="fas fa-gauge-high me-2"></i>Current CPU Usage
+                                        </h5>
+                                        @if (metrics.CurrentCpuUsage != null)
+                                        {
+                                            double usage = (double)metrics.CurrentCpuUsage;
+                                            <div class="mb-3">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <div class="progress flex-grow-1 me-3" style="height: 25px;">
+                                                        <div class="progress-bar @GetCpuUsageClass(usage)"
+                                                             role="progressbar"
+                                                             style="width: @usage%;"
+                                                             aria-valuenow="@usage"
+                                                             aria-valuemin="0"
+                                                             aria-valuemax="100">
+                                                            <span class="progress-text">@usage.ToString("F1")%</span>
+                                                        </div>
+                                                    </div>
+                                                    <span class="fw-bold fs-5 @GetCpuUsageTextClass(usage)">
+                                                        @usage.ToString("F1")%
+                                                    </span>
+                                                </div>
+                                                <small class="text-muted">
+                                                    <i class="fas @GetCpuUsageIcon(usage) me-1"></i>
+                                                    @GetCpuUsageStatus(usage)
+                                                </small>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-center py-3">
+                                                <i class="fas fa-times-circle text-muted fa-2x mb-2"></i>
+                                                <p class="text-muted mb-0">No current data available</p>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Average CPU Usage -->
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-primary">
+                                            <i class="fas fa-chart-bar me-2"></i>Average CPU Usage
+                                        </h5>
+                                        @if (metrics.AverageCpuUsage != null)
+                                        {
+                                            double usage = (double)metrics.AverageCpuUsage;
+                                            <div class="text-center py-2">
+                                                <p class="display-6 fw-bold text-primary mb-1">
+                                                    @usage.ToString("F1")%
+                                                </p>
+                                                <small class="text-muted">over the selected time period</small>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-center py-3">
+                                                <i class="fas fa-chart-bar text-muted fa-2x mb-2"></i>
+                                                <p class="text-muted mb-0">No average data available</p>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Metrics Row -->
+                        <div class="row mb-4">
+                            <!-- Maximum CPU Usage -->
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="card text-center h-100 border-0 bg-light">
+                                    <div class="card-body py-3">
+                                        <h6 class="card-title text-muted mb-2">
+                                            <i class="fas fa-arrow-up me-1"></i>Max Usage
+                                        </h6>
+                                        @if (metrics.MaximumCpuUsage != null)
+                                        {
+                                            double usage = (double)metrics.MaximumCpuUsage;
+                                            <p class="h4 fw-bold text-danger mb-0">@usage.ToString("F1")%</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="h6 text-muted mb-0">N/A</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Minimum CPU Usage -->
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="card text-center h-100 border-0 bg-light">
+                                    <div class="card-body py-3">
+                                        <h6 class="card-title text-muted mb-2">
+                                            <i class="fas fa-arrow-down me-1"></i>Min Usage
+                                        </h6>
+                                        @if (metrics.MinimumCpuUsage != null)
+                                        {
+                                            double usage = (double)metrics.MinimumCpuUsage;
+                                            <p class="h4 fw-bold text-success mb-0">@usage.ToString("F1")%</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="h6 text-muted mb-0">N/A</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Time Range -->
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border-0 bg-light">
+                                    <div class="card-body py-3">
+                                        <h6 class="card-title text-muted mb-2">
+                                            <i class="fas fa-calendar-alt me-1"></i>Time Range
+                                        </h6>
+                                        <p class="h6 mb-0">
+                                            @if (metrics.StartTime != null && metrics.EndTime != null)
+                                            {
+                                                DateTime startTime = (DateTime)metrics.StartTime;
+                                                DateTime endTime = (DateTime)metrics.EndTime;
+                                                <span class="fw-bold">@startTime.ToString("MMM dd, yyyy HH:mm")</span>
+                                                <span class="text-muted">to</span>
+                                                <span class="fw-bold">@endTime.ToString("MMM dd, yyyy HH:mm")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">No time range available</span>
+                                            }
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Time Series Data -->
+                        @if (metrics.TimeSeriesData != null)
+                        {
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card border-0 shadow-sm">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0">
+                                                <i class="fas fa-chart-line me-2"></i>CPU Usage History
+                                            </h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-striped table-hover">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th><i class="fas fa-clock me-1"></i>Timestamp</th>
+                                                            <th><i class="fas fa-microchip me-1"></i>CPU Usage</th>
+                                                            <th><i class="fas fa-server me-1"></i>Instance</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @{
+                                                            var timeSeriesData = (IEnumerable<dynamic>)metrics.TimeSeriesData;
+                                                            var recentData = timeSeriesData.OrderByDescending(d => d.Timestamp).Take(10);
+                                                        }
+                                                        @foreach (var dataPoint in recentData)
+                                                        {
+                                                            <tr>
+                                                                <td>@(((DateTime)dataPoint.Timestamp).ToString("MMM dd, HH:mm:ss"))</td>
+                                                                <td>
+                                                                    <span class="badge @GetCpuUsageBadgeClass((double)dataPoint.UsagePercentage)">
+                                                                        @(((double)dataPoint.UsagePercentage).ToString("F1"))%
+                                                                    </span>
+                                                                </td>
+                                                                <td>
+                                                                    <small class="text-muted">@(dataPoint.InstanceName ?? "Default")</small>
+                                                                </td>
+                                                                <td>
+                                                                    <i class="fas @GetCpuUsageIcon((double)dataPoint.UsagePercentage) @GetCpuUsageTextClass((double)dataPoint.UsagePercentage)"></i>
+                                                                    <small>@GetCpuUsageStatus((double)dataPoint.UsagePercentage)</small>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            @if (timeSeriesData.Count() > 10)
+                                            {
+                                                <div class="text-center mt-2">
+                                                    <small class="text-muted">
+                                                        Showing latest 10 of @timeSeriesData.Count() data points
+                                                    </small>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer bg-light">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Last updated: @DateTime.Now.ToString("MMM dd, yyyy HH:mm:ss")
+                            </small>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <small class="text-muted">
+                                Resource: <strong>@resourceName</strong>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetCpuUsageClass(double usage)
+    {
+        if (usage < 30)
+            return "bg-success";
+        else if (usage < 70)
+            return "bg-warning";
+        else
+            return "bg-danger";
+    }
+
+    private string GetCpuUsageTextClass(double usage)
+    {
+        if (usage < 30)
+            return "text-success";
+        else if (usage < 70)
+            return "text-warning";
+        else
+            return "text-danger";
+    }
+
+    private string GetCpuUsageBadgeClass(double usage)
+    {
+        if (usage < 30)
+            return "bg-success";
+        else if (usage < 70)
+            return "bg-warning";
+        else
+            return "bg-danger";
+    }
+
+    private string GetCpuUsageIcon(double usage)
+    {
+        if (usage < 30)
+            return "fa-check-circle";
+        else if (usage < 70)
+            return "fa-exclamation-circle";
+        else
+            return "fa-exclamation-triangle";
+    }
+
+    private string GetCpuUsageStatus(double usage)
+    {
+        if (usage < 30)
+            return "Low usage";
+        else if (usage < 70)
+            return "Moderate usage";
+        else
+            return "High usage";
+    }
+}
+
+<style>
+    .progress {
+        position: relative;
+    }
+
+    .progress-bar {
+        position: relative;
+        transition: width 0.6s ease;
+    }
+
+    .progress-text {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.75rem;
+        font-weight: bold;
+        color: white;
+        text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
+    }
+
+    .card {
+        border-radius: 10px;
+    }
+
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+    }
+
+    .list-group-item {
+        border: none;
+        padding: 0.75rem 1rem;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        console.log('Metrics page loaded for resource: @resourceName');
+
+        // Auto-refresh every 2 minutes if desired
+        // setInterval(() => {
+        //     location.reload();
+        // }, 120000);
+
+        // Add smooth animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+}

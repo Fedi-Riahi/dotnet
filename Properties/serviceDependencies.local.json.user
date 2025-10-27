@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "secrets1": {
+      "restored": true,
+      "restoreTime": "2025-10-26T16:26:44.7070586Z"
+    },
+    "appInsights1": {
+      "restored": true,
+      "restoreTime": "2025-10-26T16:26:47.2544436Z"
+    }
+  },
+  "parameters": {
+    "appInsights1.resourceGroupName": {
+      "Name": "appInsights1.resourceGroupName",
+      "Type": "resourceGroup",
+      "Value": "dotnet"
+    },
+    "appInsights1.subscriptionId": {
+      "Name": "appInsights1.subscriptionId",
+      "Type": "subscription",
+      "Value": "9a6f05b5-cd05-4072-bf07-193d21ca9859"
+    }
+  }
+}
